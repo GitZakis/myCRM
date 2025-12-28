@@ -1,0 +1,30 @@
+<?php
+
+	#for development only
+	ini_set('display_errors', true);
+    
+	require_once "inc/config.php";
+	require_once "inc/db.php";
+	connect();
+	$sql = "SELECT * FROM dup_leads";
+	$result = mysql_query($sql);
+	if(!$result)
+		die(mysql_error());
+    echo sprintf('<div style="width:90%%;margin:10px auto;"><pre>rows:%s\n', mysql_num_rows($result));
+	$numbers = array();
+	while($row = mysql_fetch_row($result))
+	{
+		array_push($numbers, $row[0]);
+	}
+	#echo preg_replace("/\r|\n/", ' ', print_r($numbers, 1));
+	$sql = sprintf("UPDATE vicidial_list SET `status`='DUP' WHERE `list_id` BETWEEN 2000 
+AND 2003 AND phone_number IN(%s) ", implode(',',$numbers));
+	#exit($sql);
+	
+	$result = mysql_query($sql);
+	if(!$result)
+	echo mysql_error();
+	else
+	 echo sprintf('changed rows:%s\n',(mysql_num_rows($result)));
+	echo "</pre></div>";
+?>
